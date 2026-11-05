@@ -1,5 +1,16 @@
 import "./style.css";
 import { LiveView, raw, redirect, session } from "@elements/app";
+import { Alert } from "@elements/ui/alert";
+import { AlertDialog, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@elements/ui/alert-dialog";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "@elements/ui/breadcrumb";
+import { Button } from "@elements/ui/button";
+import { Card, CardHeader, CardContent } from "@elements/ui/card";
+import { Empty } from "@elements/ui/empty";
+import { Input } from "@elements/ui/input";
+import { NativeSelect } from "@elements/ui/native-select";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@elements/ui/tabs";
+import { TagsInput } from "@elements/ui/tags-input";
+import { Textarea } from "@elements/ui/textarea";
 import { AppShell } from "#app/shared/templates/app-shell";
 import { StatusIcon, PriorityIcon, Avatar, Person } from "#app/shared/templates/issue-bits";
 import { User } from "#app/shared/services/auth";
@@ -25,8 +36,7 @@ interface EditState {
   title: string;
   editingDescription: boolean;
   description: string;
-  preview: boolean;
-  label: string;
+  tab: string;
   comment: string;
   error: string;
 }
@@ -39,7 +49,7 @@ interface ActivityItem {
 }
 
 function emptyEdit(): EditState {
-  return { editingTitle: false, title: "", editingDescription: false, description: "", preview: false, label: "", comment: "", error: "" };
+  return { editingTitle: false, title: "", editingDescription: false, description: "", tab: "write", comment: "", error: "" };
 }
 
 function save(issues: LiveView<Issue>, edit: EditState, issue: Issue, changes: Partial<Issue>) {
@@ -78,7 +88,7 @@ function onTitleKey(e: KeyboardEvent, edit: EditState) {
 
 function onEditDescription(edit: EditState, issue: Issue) {
   edit.description = issue.description;
-  edit.preview = false;
+  edit.tab = "write";
   edit.editingDescription = true;
 }
 
@@ -90,24 +100,11 @@ function onSaveDescription(issues: LiveView<Issue>, edit: EditState, issue: Issu
   }
 }
 
-function onAddLabel(issues: LiveView<Issue>, edit: EditState, issue: Issue) {
-  let added = normalizeLabels(edit.label.split(","));
-  edit.label = "";
-
-  if (added.length > 0) {
-    save(issues, edit, issue, { labels: normalizeLabels([...issue.labels, ...added]) });
-  }
-}
-
-function onRemoveLabel(issues: LiveView<Issue>, edit: EditState, issue: Issue, label: string) {
-  save(issues, edit, issue, { labels: issue.labels.filter((l) => l !== label) });
+function onLabels(issues: LiveView<Issue>, edit: EditState, issue: Issue, labels: string[]) {
+  save(issues, edit, issue, { labels: normalizeLabels(labels) });
 }
 
 function onDelete(issues: LiveView<Issue>, project: Project, issue: Issue) {
-  if (!confirm(`Delete ${issueKey(project, issue)}? Its comments and history go with it.`)) {
-    return;
-  }
-
   issues.delete(issue);
   redirect(`/projects/${project.key}`);
 }
@@ -131,9 +128,7 @@ function onComment(comments: LiveView<Comment>, edit: EditState) {
 }
 
 function onDeleteComment(comments: LiveView<Comment>, comment: Comment) {
-  if (confirm("Delete this comment?")) {
-    comments.delete(comment);
-  }
+  comments.delete(comment);
 }
 
 function selectValue(e: Event): string {
@@ -230,9 +225,9 @@ function fullTime(value: Date): string {
   </head>
   <body>
     <AppShell {user} section="projects">
-      <div e:if={!issues.at(0)} class="callout is-warning">
+      <Alert e:if={!issues.at(0)} variant="warning" role="status">
         This issue was deleted. <a href={`/projects/${project.key}`}>Back to the {project.key} board</a>
-      </div>
+      </Alert>
 
       <IssueDetail e:else issue={issues.at(0)!} {issues} {comments} {events} {project} {members} {user} {edit} />
     </AppShell>
@@ -250,45 +245,51 @@ function fullTime(value: Date): string {
   edit: EditState,
 )>
   <div class="stack is-lg">
-    <nav class="issue-crumbs row gap-2" aria-label="Breadcrumb">
-      <a href={`/projects/${project.key}`}>{project.name}</a>
-      <span aria-hidden="true">/</span>
-      <span class="issue-key">{issueKey(project, issue)}</span>
-    </nav>
+    <Breadcrumb>
+      <BreadcrumbItem><BreadcrumbLink href={`/projects/${project.key}`}>{project.name}</BreadcrumbLink></BreadcrumbItem>
+      <BreadcrumbSeparator />
+      <BreadcrumbItem><BreadcrumbPage><span class="issue-key">{issueKey(project, issue)}</span></BreadcrumbPage></BreadcrumbItem>
+    </Breadcrumb>
 
-    <p e:if={edit.error} class="callout is-danger" role="alert">{edit.error}</p>
+    <Alert e:if={edit.error} variant="danger" description={edit.error} />
 
-    <input e:if={edit.editingTitle}
+    <Input e:if={edit.editingTitle}
            class="issue-title-input"
            value={edit.title}
-           aria-label="Title"
-           oninsert={(e) => (e.target as HTMLInputElement).select()}
+           attrs={{ "aria-label": "Title" }}
+           onfocus={(e) => (e.target as HTMLInputElement).select()}
            onblur={() => onSaveTitle(issues, edit, issue)}
            onkeydown={(e) => onTitleKey(e, edit)}
-           onchange={() => onSaveTitle(issues, edit, issue)}>
+           onchange={() => onSaveTitle(issues, edit, issue)} />
     <h1 e:else class="issue-title" title="Click to rename" onclick={() => onEditTitle(edit, issue)}>{issue.title}</h1>
 
     <div class="issue-layout">
       <div class="stack is-xl">
         <div class="stack">
           <div e:if={edit.editingDescription} class="issue-editor stack is-sm">
-            <div class="tab-list">
-              <button type="button" class={["tab", !edit.preview && "is-active"]} onclick={() => edit.preview = false}>Write</button>
-              <button type="button" class={["tab", edit.preview && "is-active"]} onclick={() => edit.preview = true}>Preview</button>
-            </div>
-            <textarea e:if={!edit.preview} value={edit.description} aria-label="Description" placeholder="Describe the issue. Markdown works."/>
-            <div e:else class="issue-preview prose">{raw(renderMarkdown(edit.description || "Nothing to preview."))}</div>
+            <Tabs value={edit.tab}>
+              <TabsList label="Description">
+                <TabsTrigger value="write">Write</TabsTrigger>
+                <TabsTrigger value="preview">Preview</TabsTrigger>
+              </TabsList>
+              <TabsContent value="write">
+                <Textarea value={edit.description} rows={8} placeholder="Describe the issue. Markdown works." class="font-mono" attrs={{ "aria-label": "Description" }} />
+              </TabsContent>
+              <TabsContent value="preview">
+                <div class="issue-preview prose">{raw(renderMarkdown(edit.description || "Nothing to preview."))}</div>
+              </TabsContent>
+            </Tabs>
             <div class="row justify-end gap-2">
-              <button class="is-ghost" onclick={() => edit.editingDescription = false}>Cancel</button>
-              <button class="is-primary" onclick={() => onSaveDescription(issues, edit, issue)}>Save</button>
+              <Button variant="ghost" onclick={() => edit.editingDescription = false}>Cancel</Button>
+              <Button variant="primary" onclick={() => onSaveDescription(issues, edit, issue)}>Save</Button>
             </div>
           </div>
 
           <div e:else class="stack is-sm">
             <div e:if={issue.description.trim()} class="issue-description prose">{raw(renderMarkdown(issue.description))}</div>
-            <p e:else class="issue-description-empty">No description yet.</p>
+            <Empty e:else variant="muted" description="No description yet." />
             <div>
-              <button class="is-sm" onclick={() => onEditDescription(edit, issue)}>Edit description</button>
+              <Button size="sm" onclick={() => onEditDescription(edit, issue)}>Edit description</Button>
             </div>
           </div>
         </div>
@@ -306,85 +307,82 @@ function fullTime(value: Date): string {
                 </span>
               </div>
 
-              <article e:else class="card activity-comment">
-                <div class="card-head row justify-between gap-2">
-                  <span class="row gap-2">
-                    <Avatar person={member(members, item.comment!.authorId)} />
-                    <strong class="font-medium">{item.comment!.authorName ?? "Someone"}</strong>
-                    <span class="activity-time" title={fullTime(item.createdAt)}>{timeAgo(item.createdAt)}</span>
-                  </span>
-                  <button e:if={item.comment!.authorId === user.id || user.role === "admin"}
-                          class="is-ghost is-sm"
-                          onclick={() => onDeleteComment(comments, item.comment!)}>Delete</button>
-                </div>
-                <div class="card-body prose">{raw(renderMarkdown(item.comment!.body))}</div>
+              <article e:else>
+                <Card size="sm" class="activity-comment">
+                  <CardHeader class="row justify-between gap-2">
+                    <span class="row gap-2">
+                      <Avatar person={member(members, item.comment!.authorId)} />
+                      <strong class="font-medium">{item.comment!.authorName ?? "Someone"}</strong>
+                      <span class="activity-time" title={fullTime(item.createdAt)}>{timeAgo(item.createdAt)}</span>
+                    </span>
+                    <AlertDialog e:if={item.comment!.authorId === user.id || user.role === "admin"} title="Delete this comment?" size="sm">
+                      <Button slot="trigger" variant="ghost" size="sm">Delete</Button>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction variant="danger" onclick={() => onDeleteComment(comments, item.comment!)}>Delete</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialog>
+                  </CardHeader>
+                  <CardContent class="prose">{raw(renderMarkdown(item.comment!.body))}</CardContent>
+                </Card>
               </article>
             </li>
           </ol>
 
-          <form class="composer stack is-sm" onsubmit={() => onComment(comments, edit)}>
-            <textarea value={edit.comment} aria-label="Comment" placeholder="Leave a comment. Markdown works."/>
+          <form class="stack is-sm" onsubmit={() => onComment(comments, edit)}>
+            <Textarea value={edit.comment} rows={3} placeholder="Leave a comment. Markdown works." attrs={{ "aria-label": "Comment" }} />
             <div class="row justify-end">
-              <button type="submit" class="is-primary" disabled={!edit.comment.trim()}>Comment</button>
+              <Button type="submit" variant="primary" disabled={!edit.comment.trim()}>Comment</Button>
             </div>
           </form>
         </section>
       </div>
 
-      <aside class="issue-side card">
-        <div class="card-body stack">
-          <dl>
-            <dt>Status</dt>
-            <dd class="row gap-2">
-              <StatusIcon status={issue.status} />
-              <select class="is-sm" aria-label="Status" onchange={(e) => save(issues, edit, issue, { status: selectValue(e) as Status })}>
-                <option e:for={s of STATUSES.map((s) => ({ id: s.value, ...s }))} value={s.value} selected={issue.status === s.value}>{s.label}</option>
-              </select>
-            </dd>
+      <aside class="issue-side" aria-label="Details">
+        <Card>
+          <CardContent class="stack">
+            <dl>
+              <dt>Status</dt>
+              <dd class="row gap-2">
+                <StatusIcon status={issue.status} />
+                <NativeSelect size="sm" block value={String(issue.status)} options={STATUSES} attrs={{ "aria-label": "Status" }} onchange={(e) => save(issues, edit, issue, { status: selectValue(e) as Status })} />
+              </dd>
 
-            <dt>Priority</dt>
-            <dd class="row gap-2">
-              <PriorityIcon priority={issue.priority} />
-              <select class="is-sm" aria-label="Priority" onchange={(e) => save(issues, edit, issue, { priority: selectValue(e) as Priority })}>
-                <option e:for={p of PRIORITIES.map((p) => ({ id: p.value, ...p }))} value={p.value} selected={issue.priority === p.value}>{p.label}</option>
-              </select>
-            </dd>
+              <dt>Priority</dt>
+              <dd class="row gap-2">
+                <PriorityIcon priority={issue.priority} />
+                <NativeSelect size="sm" block value={String(issue.priority)} options={PRIORITIES} attrs={{ "aria-label": "Priority" }} onchange={(e) => save(issues, edit, issue, { priority: selectValue(e) as Priority })} />
+              </dd>
 
-            <dt>Assignee</dt>
-            <dd class="row gap-2">
-              <Avatar person={member(members, issue.assigneeId)} />
-              <select class="is-sm" aria-label="Assignee" onchange={(e) => save(issues, edit, issue, { assigneeId: selectValue(e) || null })}>
-                <option value="" selected={!issue.assigneeId}>Unassigned</option>
-                <option e:for={m of members} value={m.id} selected={issue.assigneeId === m.id}>{m.name}</option>
-              </select>
-            </dd>
+              <dt>Assignee</dt>
+              <dd class="row gap-2">
+                <Avatar person={member(members, issue.assigneeId)} />
+                <NativeSelect size="sm" block value={issue.assigneeId ?? ""} options={[{ value: "", label: "Unassigned" }, ...members.map((m) => ({ value: m.id, label: m.name }))]} attrs={{ "aria-label": "Assignee" }} onchange={(e) => save(issues, edit, issue, { assigneeId: selectValue(e) || null })} />
+              </dd>
 
-            <dt>Labels</dt>
-            <dd class="stack is-xs">
-              <ul e:if={issue.labels.length > 0} class="cluster is-xs">
-                <li e:for={label of issue.labels.map((name) => ({ id: name, name }))}>
-                  <span class="pill label-pill">
-                    {label.name}
-                    <button class="issue-label-remove is-bare" aria-label={`Remove ${label.name}`} onclick={() => onRemoveLabel(issues, edit, issue, label.name)}>×</button>
-                  </span>
-                </li>
-              </ul>
-              <form onsubmit={() => onAddLabel(issues, edit, issue)}>
-                <input class="is-sm" value={edit.label} placeholder="Add a label" aria-label="Add a label">
-              </form>
-            </dd>
+              <dt>Labels</dt>
+              <dd>
+                <TagsInput value={[...issue.labels]} placeholder="Add a label" editable={false} clearable={false} blurBehavior="add" attrs={{ "aria-label": "Labels" }} onValueChange={(labels) => onLabels(issues, edit, issue, labels)} />
+              </dd>
 
-            <dt>Reporter</dt>
-            <dd class="text-sm">{member(members, issue.reporterId)?.name ?? "Unknown"}</dd>
+              <dt>Reporter</dt>
+              <dd class="text-sm">{member(members, issue.reporterId)?.name ?? "Unknown"}</dd>
 
-            <dt>Created</dt>
-            <dd class="text-sm" title={fullTime(issue.createdAt)}>{timeAgo(issue.createdAt)}</dd>
-          </dl>
+              <dt>Created</dt>
+              <dd class="text-sm" title={fullTime(issue.createdAt)}>{timeAgo(issue.createdAt)}</dd>
+            </dl>
 
-          <div e:if={user.role === "admin"} class="border-t pt-4">
-            <button class="is-ghost is-sm text-danger" onclick={() => onDelete(issues, project, issue)}>Delete issue</button>
-          </div>
-        </div>
+            <div e:if={user.role === "admin"} class="border-t pt-4">
+              <AlertDialog title={`Delete ${issueKey(project, issue)}?`} description="Its comments and history go with it.">
+                <Button slot="trigger" variant="ghost" size="sm" class="text-danger">Delete issue</Button>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction variant="danger" onclick={() => onDelete(issues, project, issue)}>Delete issue</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialog>
+            </div>
+          </CardContent>
+        </Card>
       </aside>
     </div>
   </div>
