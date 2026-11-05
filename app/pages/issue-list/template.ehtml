@@ -1,5 +1,12 @@
 import "./style.css";
 import { LiveView } from "@elements/app";
+import { Button } from "@elements/ui/button";
+import { Card } from "@elements/ui/card";
+import { Empty, EmptyContent } from "@elements/ui/empty";
+import { Field } from "@elements/ui/field";
+import { Input } from "@elements/ui/input";
+import { NativeSelect } from "@elements/ui/native-select";
+import { Table, TableHead, TableCell } from "@elements/ui/table";
 import { AppShell } from "#app/shared/templates/app-shell";
 import { ProjectHeader } from "#app/shared/templates/project-header";
 import { IssueForm, IssueDraft, emptyDraft } from "#app/shared/templates/issue-form";
@@ -106,96 +113,79 @@ function shortDate(value: Date): string {
     <AppShell {user} section="projects">
       <div class="stack is-lg">
         <ProjectHeader {project} tab="list" isAdmin={user.role === "admin"}>
-          <button e:if={!draft.open} class="is-primary" onclick={() => draft.open = true}>New issue</button>
+          <Button e:if={!draft.open} variant="primary" onclick={() => draft.open = true}>New issue</Button>
         </ProjectHeader>
 
         <IssueForm e:if={draft.open} {issues} {project} {members} {draft} />
 
         <div class="list-filters" role="search">
-          <div class="field is-search">
-            <label for="filter-query">Search</label>
-            <input id="filter-query" type="search" class="is-sm" value={filters.query} placeholder="Title, key, description">
-          </div>
-          <div class="field">
-            <label for="filter-status">Status</label>
-            <select id="filter-status" class="is-sm" value={filters.status}>
-              <option value="">Any</option>
-              <option value="open">Not done</option>
-              <option e:for={s of STATUSES.map((s) => ({ id: s.value, ...s }))} value={s.value}>{s.label}</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="filter-assignee">Assignee</label>
-            <select id="filter-assignee" class="is-sm" value={filters.assignee}>
-              <option value="">Anyone</option>
-              <option value="me">Me</option>
-              <option value="none">Unassigned</option>
-              <option e:for={m of members} value={m.id}>{m.name}</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="filter-priority">Priority</label>
-            <select id="filter-priority" class="is-sm" value={filters.priority}>
-              <option value="">Any</option>
-              <option e:for={p of PRIORITIES.map((p) => ({ id: p.value, ...p }))} value={p.value}>{p.label}</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="filter-label">Label</label>
-            <select id="filter-label" class="is-sm" value={filters.label}>
-              <option value="">Any</option>
-              <option e:for={l of allLabels(issues)} value={l.name}>{l.name}</option>
-            </select>
-          </div>
-          <button class="is-ghost is-sm" disabled={!isFiltered(filters)} onclick={() => clearFilters(filters)}>Clear</button>
+          <Field label="Search" reserveError={false} class="is-search">
+            <Input type="search" size="sm" value={filters.query} placeholder="Title, key, description" />
+          </Field>
+          <Field label="Status" reserveError={false}>
+            <NativeSelect size="sm" block value={filters.status} options={[{ value: "", label: "Any" }, { value: "open", label: "Not done" }, ...STATUSES]} />
+          </Field>
+          <Field label="Assignee" reserveError={false}>
+            <NativeSelect size="sm" block value={filters.assignee} options={[{ value: "", label: "Anyone" }, { value: "me", label: "Me" }, { value: "none", label: "Unassigned" }, ...members.map((m) => ({ value: m.id, label: m.name }))]} />
+          </Field>
+          <Field label="Priority" reserveError={false}>
+            <NativeSelect size="sm" block value={filters.priority} options={[{ value: "", label: "Any" }, ...PRIORITIES]} />
+          </Field>
+          <Field label="Label" reserveError={false}>
+            <NativeSelect size="sm" block value={filters.label} options={[{ value: "", label: "Any" }, ...allLabels(issues).map((l) => ({ value: l.name, label: l.name }))]} />
+          </Field>
+          <Button variant="ghost" size="sm" disabled={!isFiltered(filters)} onclick={() => clearFilters(filters)}>Clear</Button>
         </div>
 
         <p class="text-sm text-ink-soft">
           {visible(project, issues, filters, user.id).length} of {issues.length} issues
         </p>
 
-        <div class="list-table-wrap">
-          <table class="list-table">
-            <thead>
-              <tr>
-                <th scope="col" class="list-wide">Key</th>
-                <th scope="col">Title</th>
-                <th scope="col">Status</th>
-                <th scope="col" class="list-wide">Priority</th>
-                <th scope="col">Assignee</th>
-                <th scope="col" class="list-wide">Created</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr e:for={issue of visible(project, issues, filters, user.id)}>
-                <td class="list-wide"><span class="issue-key">{issueKey(project, issue)}</span></td>
-                <td>
-                  <div class="stack is-xs">
-                    <a class="list-title" href={`/issues/${issueKey(project, issue)}`}>{issue.title}</a>
-                    <LabelList labels={issue.labels ?? []} />
-                  </div>
-                </td>
-                <td class="list-cell-status">
-                  <span class="row gap-2" title={statusLabel(issue.status)}><StatusIcon status={issue.status} /><span class="list-text">{statusLabel(issue.status)}</span></span>
-                </td>
-                <td class="list-wide">
-                  <span class="row gap-2"><PriorityIcon priority={issue.priority} />{priorityLabel(issue.priority)}</span>
-                </td>
-                <td>
-                  <span class="row gap-2">
-                    <Avatar person={member(members, issue.assigneeId)} />
-                    <span class={["list-text", !member(members, issue.assigneeId) && "text-ink-dim"]}>{member(members, issue.assigneeId)?.name ?? "Unassigned"}</span>
-                  </span>
-                </td>
-                <td class="list-wide text-ink-soft">{shortDate(issue.createdAt)}</td>
-              </tr>
-            </tbody>
-          </table>
-          <div e:if={visible(project, issues, filters, user.id).length === 0} class="list-empty stack is-sm">
-            <p>No issues match these filters.</p>
-            <div e:if={isFiltered(filters)}><button class="is-sm" onclick={() => clearFilters(filters)}>Clear filters</button></div>
-          </div>
-        </div>
+        <Card class="list-card">
+          <Table class="list-table" label={`${project.name} issues`}>
+            <table>
+              <thead>
+                <tr>
+                  <TableHead class="list-wide">Key</TableHead>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead class="list-wide">Priority</TableHead>
+                  <TableHead>Assignee</TableHead>
+                  <TableHead class="list-wide">Created</TableHead>
+                </tr>
+              </thead>
+              <tbody>
+                <tr e:for={issue of visible(project, issues, filters, user.id)}>
+                  <TableCell class="list-wide"><span class="issue-key">{issueKey(project, issue)}</span></TableCell>
+                  <TableCell class="list-wrap">
+                    <div class="stack is-xs">
+                      <a class="list-title" href={`/issues/${issueKey(project, issue)}`}>{issue.title}</a>
+                      <LabelList labels={issue.labels ?? []} />
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <span class="row gap-2" title={statusLabel(issue.status)}><StatusIcon status={issue.status} /><span class="list-text">{statusLabel(issue.status)}</span></span>
+                  </TableCell>
+                  <TableCell class="list-wide">
+                    <span class="row gap-2"><PriorityIcon priority={issue.priority} />{priorityLabel(issue.priority)}</span>
+                  </TableCell>
+                  <TableCell>
+                    <span class="row gap-2">
+                      <Avatar person={member(members, issue.assigneeId)} />
+                      <span class={["list-text", !member(members, issue.assigneeId) && "text-ink-dim"]}>{member(members, issue.assigneeId)?.name ?? "Unassigned"}</span>
+                    </span>
+                  </TableCell>
+                  <TableCell class="list-wide text-ink-soft">{shortDate(issue.createdAt)}</TableCell>
+                </tr>
+              </tbody>
+            </table>
+          </Table>
+          <Empty e:if={visible(project, issues, filters, user.id).length === 0} description="No issues match these filters.">
+            <EmptyContent e:if={isFiltered(filters)}>
+              <Button size="sm" onclick={() => clearFilters(filters)}>Clear filters</Button>
+            </EmptyContent>
+          </Empty>
+        </Card>
       </div>
     </AppShell>
   </body>
