@@ -89,9 +89,10 @@
 }
 
 @media (max-width: 47.99rem) {
+  /* Small controls stay finger sized on a phone; avatars keep the theme's small size. */
   :root {
-    --button-height-sm: var(--button-height);
-    --input-height-sm: var(--input-height);
+    --avatar-size-sm: 1.5rem;
+    --control-height-sm: var(--control-height);
   }
 
   .app-shell-nav a {

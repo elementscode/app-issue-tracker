@@ -1,5 +1,7 @@
 import "./style.css";
 import { redirect } from "@elements/app";
+import { Badge } from "@elements/ui/badge";
+import { Button } from "@elements/ui/button";
 import { User, signout } from "#app/shared/services/auth";
 
 function onSignout() {
@@ -26,8 +28,8 @@ function onSignout() {
         </div>
         <div class="app-shell-user row gap-3">
           <span class="app-shell-name">{user.name}</span>
-          <span e:if={user.role === "admin"} class="pill is-accent">Admin</span>
-          <button class="is-ghost is-sm" onclick={() => onSignout()}>Sign out</button>
+          <Badge e:if={user.role === "admin"} variant="accent">Admin</Badge>
+          <Button variant="ghost" size="sm" onclick={() => onSignout()}>Sign out</Button>
         </div>
       </div>
     </header>
