@@ -4,6 +4,8 @@
 
 > Tickwell is a full-stack app built with Claude Code on Elements.
 
+Tickwell uses the `dashboard` theme from @elements/ui.
+
 Keyed issues on a drag-and-drop board and a filtered list, with comment threads, a full change history, assignment emails and CSV import, all live.
 
 [Run this app on your machine](https://elements.dev/demos/01a0f392-7902-78d7-b9b1-7730397930e3). Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want.
