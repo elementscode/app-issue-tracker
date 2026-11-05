@@ -1,5 +1,10 @@
 import "./style.css";
 import { File, redirect } from "@elements/app";
+import { Alert } from "@elements/ui/alert";
+import { Badge } from "@elements/ui/badge";
+import { Button } from "@elements/ui/button";
+import { Card, CardContent } from "@elements/ui/card";
+import { Table, TableHead, TableCell } from "@elements/ui/table";
 import { AppShell } from "#app/shared/templates/app-shell";
 import { ProjectHeader } from "#app/shared/templates/project-header";
 import { StatusIcon, PriorityIcon } from "#app/shared/templates/issue-bits";
@@ -66,11 +71,8 @@ function warningCount(preview: ImportPreview): number {
       <div class="stack is-lg">
         <ProjectHeader {project} tab="import" isAdmin={true} />
 
-        <div class="card">
-          <div class="card-head">
-            <h2>Import from Jira</h2>
-          </div>
-          <div class="card-body stack">
+        <Card title="Import from Jira" level={2}>
+          <CardContent class="stack">
             <p class="import-columns text-sm text-ink-soft">
               In Jira, export issues as CSV with the <code>Summary</code>, <code>Description</code>, <code>Status</code>,
               <code>Priority</code> and <code>Assignee</code> columns. Assignees are matched to teammates by name or email.
@@ -82,12 +84,12 @@ function warningCount(preview: ImportPreview): number {
                 <label for="import-file">CSV file</label>
                 <input id="import-file" type="file" accept=".csv,text/csv" value={state.file}>
               </div>
-              <button type="submit" class={[state.busy && !state.preview && "is-loading"]} disabled={!state.file}>Preview</button>
+              <Button type="submit" loading={state.busy && !state.preview} disabled={!state.file}>Preview</Button>
             </form>
 
-            <p e:if={state.error} class="error" role="alert">{state.error}</p>
-          </div>
-        </div>
+            <Alert e:if={state.error} variant="danger" description={state.error} />
+          </CardContent>
+        </Card>
 
         <div e:if={state.preview} class="stack">
           <div class="row justify-between gap-3 flex-wrap">
@@ -95,54 +97,57 @@ function warningCount(preview: ImportPreview): number {
               <h2 class="text-lg">{state.preview!.rows.length} issues in {state.preview!.fileName}</h2>
               <p class="text-sm text-ink-soft">
                 {warningCount(state.preview!)} {warningCount(state.preview!) === 1 ? "needs" : "need"} a look{state.preview!.skipped > 0 ? ` · ${state.preview!.skipped} rows without a summary skipped` : ""}.
-                Imported issues get the <span class="pill label-pill">imported</span> label.
+                Imported issues get the <Badge variant="outline">imported</Badge> label.
               </p>
             </div>
             <div class="row gap-2">
-              <button class="is-ghost" onclick={() => onReset(state)}>Start over</button>
-              <button class={["is-primary", state.busy && "is-loading"]}
+              <Button variant="ghost" onclick={() => onReset(state)}>Start over</Button>
+              <Button variant="primary"
+                      loading={state.busy}
                       disabled={state.preview!.rows.length === 0}
-                      onclick={() => onImport(project, state)}>Import {state.preview!.rows.length} issues</button>
+                      onclick={() => onImport(project, state)}>Import {state.preview!.rows.length} issues</Button>
             </div>
           </div>
 
-          <div class="import-table-wrap">
-            <table class="import-table">
-              <thead>
-                <tr>
-                  <th scope="col">Row</th>
-                  <th scope="col">Summary</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Priority</th>
-                  <th scope="col">Assignee</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr e:for={row of state.preview!.rows}>
-                  <td class="import-line">{row.line}</td>
-                  <td>
-                    <div class="stack is-xs">
-                      <span class="font-medium">{row.title}</span>
-                      <span e:for={w of row.warnings.map((text, i) => ({ id: `${row.id}-${i}`, text }))} class="import-warning">{w.text}</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="stack is-xs">
-                      <span class="row gap-2"><StatusIcon status={row.status} />{statusLabel(row.status)}</span>
-                      <span e:if={row.sourceStatus} class="import-source">from {row.sourceStatus}</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="stack is-xs">
-                      <span class="row gap-2"><PriorityIcon priority={row.priority} />{priorityLabel(row.priority)}</span>
-                      <span e:if={row.sourcePriority} class="import-source">from {row.sourcePriority}</span>
-                    </div>
-                  </td>
-                  <td class={row.assigneeName ? "" : "text-ink-dim"}>{row.assigneeName || "Unassigned"}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <Card class="import-card">
+            <Table class="import-table" label="Issues to import">
+              <table>
+                <thead>
+                  <tr>
+                    <TableHead>Row</TableHead>
+                    <TableHead>Summary</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Priority</TableHead>
+                    <TableHead>Assignee</TableHead>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr e:for={row of state.preview!.rows}>
+                    <TableCell class="import-line">{row.line}</TableCell>
+                    <TableCell class="import-wrap">
+                      <div class="stack is-xs">
+                        <span class="font-medium">{row.title}</span>
+                        <span e:for={w of row.warnings.map((text, i) => ({ id: `${row.id}-${i}`, text }))} class="import-warning">{w.text}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div class="stack is-xs">
+                        <span class="row gap-2"><StatusIcon status={row.status} />{statusLabel(row.status)}</span>
+                        <span e:if={row.sourceStatus} class="import-source">from {row.sourceStatus}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div class="stack is-xs">
+                        <span class="row gap-2"><PriorityIcon priority={row.priority} />{priorityLabel(row.priority)}</span>
+                        <span e:if={row.sourcePriority} class="import-source">from {row.sourcePriority}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell class={row.assigneeName ? "" : "text-ink-dim"}>{row.assigneeName || "Unassigned"}</TableCell>
+                  </tr>
+                </tbody>
+              </table>
+            </Table>
+          </Card>
         </div>
       </div>
     </AppShell>
