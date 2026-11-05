@@ -1,4 +1,7 @@
 import "./style.css";
+import { Avatar as UiAvatar } from "@elements/ui/avatar";
+import { Badge } from "@elements/ui/badge";
+import { Icon } from "@elements/ui/icon";
 import { statusLabel, priorityLabel } from "#app/shared/services/tracker";
 
 export interface Person {
@@ -47,12 +50,12 @@ function hue(name: string): string {
 </PriorityIcon>
 
 <Avatar (person: Person | undefined, large: boolean = false)>
-  <span e:if={person} class={["avatar", hue(person!.name), large && "is-lg"]} title={person!.name}>{initials(person!.name)}</span>
-  <span e:else class={["avatar", "is-empty", large && "is-lg"]} title="Unassigned"></span>
+  <UiAvatar e:if={person} alt={person!.name} fallback={initials(person!.name)} size={large ? "md" : "sm"} class={hue(person!.name)} attrs={{ title: person!.name }} />
+  <UiAvatar e:else size={large ? "md" : "sm"} attrs={{ title: "Unassigned" }}><Icon slot="fallback" name="user" /></UiAvatar>
 </Avatar>
 
 <LabelList (labels: string[])>
   <ul e:if={labels.length > 0} class="label-list cluster is-xs">
-    <li e:for={label of labels.map((name) => ({ id: name, name }))}><span class="pill label-pill">{label.name}</span></li>
+    <li e:for={label of labels.map((name) => ({ id: name, name }))}><Badge variant="outline">{label.name}</Badge></li>
   </ul>
 </LabelList>
