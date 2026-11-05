@@ -23,3 +23,9 @@
 .board-card-title:hover {
   text-decoration: underline;
 }
+
+@media (max-width: 47.99rem) {
+  .board .kanban-column {
+    min-height: 16rem;
+  }
+}
