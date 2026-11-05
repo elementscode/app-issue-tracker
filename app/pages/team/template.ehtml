@@ -3,7 +3,7 @@ import { Alert } from "@elements/ui/alert";
 import { AlertDialog, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@elements/ui/alert-dialog";
 import { Badge } from "@elements/ui/badge";
 import { Button } from "@elements/ui/button";
-import { Card } from "@elements/ui/card";
+import { Card, CardContent } from "@elements/ui/card";
 import { Empty } from "@elements/ui/empty";
 import { Field } from "@elements/ui/field";
 import { Input } from "@elements/ui/input";
@@ -70,7 +70,7 @@ function shortDate(value: Date): string {
         </div>
 
         <Card e:if={user.role === "admin"} title="Invite a teammate" level={2}>
-          <div class="card-body stack">
+          <CardContent class="stack">
             <form class="team-invite-form" onsubmit={() => onInvite(form, list)}>
               <Field label="Email" reserveError={false}>
                 <Input type="email" value={form.email} placeholder="teammate@company.com" required attrs={{ autocomplete: "off", autocapitalize: "none", spellcheck: "false" }} />
@@ -82,7 +82,7 @@ function shortDate(value: Date): string {
             </form>
             <Alert e:if={form.error} variant="danger" description={form.error} />
             <Alert e:if={form.sent} variant="success" role="status" description={`Invite sent to ${form.sent}. The link lets them set a password.`} />
-          </div>
+          </CardContent>
         </Card>
 
         <section e:if={user.role === "admin"} aria-label="Pending invites">
