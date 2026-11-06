@@ -7,10 +7,6 @@
   gap: var(--space-3);
 }
 
-.import-drop .field {
-  margin: 0;
-}
-
 .import-columns code {
   font-size: var(--text-xs);
 }
@@ -39,10 +35,6 @@
   vertical-align: top;
 }
 
-.import-table .import-wrap {
-  white-space: normal;
-}
-
 .import-line {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -63,25 +55,4 @@
   .import-drop {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.import-drop input[type="file"] {
-  font-size: var(--text-sm);
-  color: var(--ink-soft);
-}
-
-.import-drop input[type="file"]::file-selector-button {
-  margin-inline-end: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-md);
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
-  font-weight: var(--weight-medium);
-  cursor: pointer;
-}
-
-.import-drop input[type="file"]::file-selector-button:hover {
-  background: var(--bg-soft);
 }
