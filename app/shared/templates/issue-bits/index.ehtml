@@ -13,14 +13,23 @@ export function initials(name: string): string {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("");
 }
 
+const AVATAR_COLORS = [
+  "oklch(0.55 0.13 250)",
+  "oklch(0.55 0.13 160)",
+  "oklch(0.55 0.15 25)",
+  "oklch(0.52 0.14 300)",
+  "oklch(0.55 0.12 70)",
+  "oklch(0.52 0.12 200)",
+];
+
 /** Hashes the name, not the id, so each person keeps their color across reseeds. */
-function hue(name: string): string {
+function avatarStyle(name: string): string {
   let sum = 0;
   for (let i = 0; i < name.length; i++) {
-    sum = (sum + name.charCodeAt(i)) % 6;
+    sum = (sum + name.charCodeAt(i)) % AVATAR_COLORS.length;
   }
 
-  return `is-hue-${sum}`;
+  return `--avatar-fallback-bg: ${AVATAR_COLORS[sum]}; --avatar-fallback-ink: var(--white)`;
 }
 
 <StatusIcon (status: string)>
@@ -50,7 +59,7 @@ function hue(name: string): string {
 </PriorityIcon>
 
 <Avatar (person: Person | undefined, large: boolean = false)>
-  <UiAvatar e:if={person} alt={person!.name} fallback={initials(person!.name)} size={large ? "md" : "sm"} class={hue(person!.name)} attrs={{ title: person!.name }} />
+  <UiAvatar e:if={person} alt={person!.name} fallback={initials(person!.name)} size={large ? "md" : "sm"} attrs={{ title: person!.name, style: avatarStyle(person!.name) }} />
   <UiAvatar e:else size={large ? "md" : "sm"} attrs={{ title: "Unassigned" }}><Icon slot="fallback" name="user" /></UiAvatar>
 </Avatar>
 

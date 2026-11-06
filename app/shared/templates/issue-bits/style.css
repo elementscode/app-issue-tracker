@@ -21,15 +21,6 @@
   opacity: 0.25;
 }
 
-/* Each person keeps one color across the app. */
-.avatar[class*="is-hue-"] .avatar-fallback { color: var(--white); }
-.avatar.is-hue-0 .avatar-fallback { background: oklch(0.55 0.13 250); }
-.avatar.is-hue-1 .avatar-fallback { background: oklch(0.55 0.13 160); }
-.avatar.is-hue-2 .avatar-fallback { background: oklch(0.55 0.15 25); }
-.avatar.is-hue-3 .avatar-fallback { background: oklch(0.52 0.14 300); }
-.avatar.is-hue-4 .avatar-fallback { background: oklch(0.55 0.12 70); }
-.avatar.is-hue-5 .avatar-fallback { background: oklch(0.52 0.12 200); }
-
 .label-list {
   padding: 0;
 }
