@@ -1,8 +1,7 @@
 @import "#app/shared/styles/page.css";
 
-/* Five columns share the width, down to a readable minimum, then scroll. */
 .board {
-  --kanban-column-width: max(13.5rem, calc((100% - 4 * var(--surface-gap)) / 5));
+  --kanban-column-width: 13.5rem;
 }
 
 .board .kanban-column {

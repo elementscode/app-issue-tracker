@@ -81,7 +81,7 @@ function member(members: Person[], id: string | null): Person | undefined {
               {column.label} <span class="text-ink-dim">{columnIssues(issues, column.value).length}</span>
             </KanbanNavItem>
           </KanbanNav>
-          <KanbanBoard>
+          <KanbanBoard fill>
             <KanbanColumn e:for={column of STATUSES.map((s) => ({ id: s.value, ...s }))} value={column.value} label={column.label}>
               <div slot="header" class="kanban-column-header">
                 <StatusIcon status={column.value} />
