@@ -26,11 +26,6 @@
   text-decoration: underline;
 }
 
-/* Titles wrap on a phone instead of pushing the assignee out of view. */
-.list-table .list-wrap {
-  white-space: normal;
-}
-
 @media (max-width: 56rem) {
   .list-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));

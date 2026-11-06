@@ -157,7 +157,7 @@ function shortDate(value: Date): string {
               <tbody>
                 <tr e:for={issue of visible(project, issues, filters, user.id)}>
                   <TableCell class="list-wide"><span class="issue-key">{issueKey(project, issue)}</span></TableCell>
-                  <TableCell class="list-wrap">
+                  <TableCell wrap>
                     <div class="stack is-xs">
                       <a class="list-title" href={`/issues/${issueKey(project, issue)}`}>{issue.title}</a>
                       <LabelList labels={issue.labels ?? []} />
