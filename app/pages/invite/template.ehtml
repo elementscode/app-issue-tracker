@@ -1,5 +1,5 @@
 import "./style.css";
-import { sql, tx, session, redirect, ValidationError } from "@elements/app";
+import { session, redirect, ValidationError, db } from "@elements/app";
 import { Alert } from "@elements/ui/alert";
 import { Button } from "@elements/ui/button";
 import { Card, CardContent } from "@elements/ui/card";
@@ -22,14 +22,14 @@ interface AcceptForm {
 }
 
 export function findInvite(token: string): OpenInvite | undefined {
-  return sql<OpenInvite>(`
+  return db.query<OpenInvite>`
     select i.id, i.email, i.role, u.name as inviterName
       from invites i
       left join users u on u.id = i.invitedById
      where i.token = ${token}
        and i.acceptedAt is null
        and i.expiresAt > now()
-  `).first();
+  `.first();
 }
 
 /** @rpc */
@@ -44,30 +44,30 @@ export function acceptInvite(token: string, name: string, password: string) {
     throw new ValidationError(`Use at least ${MIN_PASSWORD} characters for the password.`);
   }
 
-  let user = tx(() => {
-    let invite = sql<OpenInvite>(`
+  let user = db.tx(() => {
+    let invite = db.query<OpenInvite>`
       select id, email, role from invites
        where token = ${token}
          and acceptedAt is null
          and expiresAt > now()
          for update
-    `).first();
+    `.first();
 
     if (!invite) {
       throw new ValidationError("This invite link has expired or was already used.");
     }
 
-    if (!sql(`select 1 from users where email = ${invite.email}`).empty()) {
+    if (!db.query`select 1 from users where email = ${invite.email}`.empty()) {
       throw new ValidationError("That email already has an account. Sign in instead.");
     }
 
-    sql(`update invites set acceptedAt = now() where id = ${invite.id}`);
+    db.query`update invites set acceptedAt = now() where id = ${invite.id}`;
 
-    return sql<{ id: string }>(`
+    return db.query<{ id: string }>`
       insert into users (email, name, role, passwordHash)
            values (${invite.email}, ${displayName}, ${invite.role}, crypt(${password}, genSalt('bf', 12)))
       returning id
-    `).firstOrThrow();
+    `.firstOrThrow();
   });
 
   session.login({ userId: user.id, userName: displayName });

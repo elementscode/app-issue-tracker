@@ -1,10 +1,10 @@
-import { test, equal, assert, errorf, session, sql } from "@elements/app";
+import { test, equal, assert, errorf, session, db } from "@elements/app";
 import { acceptInvite, findInvite } from "./template";
 
 function pendingInvite(role: string = "member"): string {
-  return sql<{ token: string }>(`
+  return db.query<{ token: string }>`
     insert into invites (email, role) values ('joiner@test.dev', ${role}) returning token
-  `).firstOrThrow().token;
+  `.firstOrThrow().token;
 }
 
 test("accepting an invite", async () => {
@@ -14,10 +14,10 @@ test("accepting an invite", async () => {
 
     acceptInvite(token, " Jo Iner ", "long-enough");
 
-    let user = sql<{ id: string; name: string; role: string; ok: boolean }>(`
+    let user = db.query<{ id: string; name: string; role: string; ok: boolean }>`
       select id, name, role, passwordHash = crypt('long-enough', passwordHash) as ok
         from users where email = 'joiner@test.dev'
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     equal(user.name, "Jo Iner");
     equal(user.role, "admin");
@@ -40,7 +40,7 @@ test("accepting an invite", async () => {
 
   test("an expired link is refused", () => {
     let token = pendingInvite();
-    sql(`update invites set expiresAt = now() - interval '1 minute' where token = ${token}`);
+    db.query`update invites set expiresAt = now() - interval '1 minute' where token = ${token}`;
 
     equal(findInvite(token), undefined);
   });

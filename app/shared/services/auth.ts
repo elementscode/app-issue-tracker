@@ -1,4 +1,4 @@
-import { sql, session, AuthError, ForbiddenError } from "@elements/app";
+import { session, AuthError, ForbiddenError, db } from "@elements/app";
 
 export type Role = "member" | "admin";
 
@@ -27,11 +27,11 @@ export function signin(email: string, password: string) {
     throw new AuthError("Enter your email and password.");
   }
 
-  let user = sql<User>(`
+  let user = db.query<User>`
     select id, email, name, role from users
      where email = ${address}
        and passwordHash = crypt(${password}, passwordHash)
-  `).first();
+  `.first();
 
   if (!user) {
     throw new AuthError("That email and password do not match.");
@@ -53,7 +53,7 @@ export function signout() {
 export function currentUserOrThrow(): User {
   let userId = session.getOrThrow("userId");
 
-  let user = sql<User>(`select id, email, name, role from users where id = ${userId}`).first();
+  let user = db.query<User>`select id, email, name, role from users where id = ${userId}`.first();
 
   if (!user) {
     throw new AuthError("Sign in again.");
@@ -73,5 +73,5 @@ export function adminOrThrow(): User {
 }
 
 export function listMembers(): User[] {
-  return sql<User>(`select id, email, name, role from users order by name`).all();
+  return db.query<User>`select id, email, name, role from users order by name`.all();
 }

@@ -1,5 +1,5 @@
 import "./style.css";
-import { sql, ValidationError, redirect } from "@elements/app";
+import { ValidationError, redirect, db } from "@elements/app";
 import { Alert } from "@elements/ui/alert";
 import { Button } from "@elements/ui/button";
 import { Card, CardContent } from "@elements/ui/card";
@@ -30,13 +30,13 @@ interface ProjectForm {
 export function loadProjects(): ProjectSummary[] {
   currentUserOrThrow();
 
-  let rows = sql<{ id: string; key: string; name: string; description: string; status: string | null; n: number }>(`
+  let rows = db.query<{ id: string; key: string; name: string; description: string; status: string | null; n: number }>`
     select p.id, p.key, p.name, p.description, i.status, count(i.id)::int as n
       from projects p
       left join issues i on i.projectId = p.id
      group by p.id, i.status
      order by p.name
-  `).all();
+  `.all();
 
   let byId = new Map<string, ProjectSummary>();
 
@@ -74,11 +74,11 @@ export function createProject(form: ProjectForm): string {
     throw new ValidationError("Give the project a name.");
   }
 
-  if (!sql(`select 1 from projects where key = ${key}`).empty()) {
+  if (!db.query`select 1 from projects where key = ${key}`.empty()) {
     throw new ValidationError(`${key} is already taken.`);
   }
 
-  sql(`insert into projects (key, name, description) values (${key}, ${name}, ${form.description.trim()})`);
+  db.query`insert into projects (key, name, description) values (${key}, ${name}, ${form.description.trim()})`;
 
   return key;
 }

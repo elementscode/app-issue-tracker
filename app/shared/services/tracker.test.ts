@@ -1,4 +1,4 @@
-import { test, equal, assert, errorf, session, sql } from "@elements/app";
+import { test, equal, assert, errorf, session, db } from "@elements/app";
 import { issues, comments, issueEvents, Issue } from "#app/shared/services/tracker";
 
 interface Fixture {
@@ -15,23 +15,23 @@ function fixture(): Fixture {
   let suffix = crypto.randomUUID().slice(0, 8);
   let email = (name: string) => `${name}-${suffix}@test.dev`;
 
-  let users = sql<{ id: string; email: string }>(`
+  let users = db.query<{ id: string; email: string }>`
     insert into users (email, name, role, passwordHash) values
       (${email("ada")},   'Ada Admin',   'admin',  'x'),
       (${email("ben")},   'Ben Member',  'member', 'x'),
       (${email("cleo")},  'Cleo Member', 'member', 'x')
     returning id, email
-  `).all();
+  `.all();
 
   let key = `T${suffix.toUpperCase()}`;
-  let project = sql<{ id: string }>(`insert into projects (key, name) values (${key}, 'Test') returning id`).firstOrThrow();
+  let project = db.query<{ id: string }>`insert into projects (key, name) values (${key}, 'Test') returning id`.firstOrThrow();
   let byEmail = (address: string) => users.find((u) => u.email === address)!.id;
 
   return { adminId: byEmail(email("ada")), memberId: byEmail(email("ben")), otherId: byEmail(email("cleo")), projectId: project.id };
 }
 
 function jobCount(path: string): number {
-  return sql<{ n: number }>(`select count(*)::int as n from elements.jobs where path = ${path} and state = 'pending'`).firstOrThrow().n;
+  return db.query<{ n: number }>`select count(*)::int as n from elements.jobs where path = ${path} and state = 'pending'`.firstOrThrow().n;
 }
 
 async function expectError(fn: () => unknown, name: string) {
@@ -66,15 +66,15 @@ test("issues", async () => {
     let issue = view.insert({ title: "Board move", status: "todo" });
     view.update({ ...issue, status: "in_progress", assigneeId: f.otherId, labels: ["Bug", "bug", " UI "] });
 
-    let events = sql<{ field: string; fromValue: string | null; toValue: string | null }>(`
+    let events = db.query<{ field: string; fromValue: string | null; toValue: string | null }>`
       select field, fromValue, toValue from issueEvents where issueId = ${issue.id} order by createdAt, field
-    `).all();
+    `.all();
 
     equal(events.map((e) => e.field).sort(), ["assignee", "created", "labels", "status"]);
     equal(events.find((e) => e.field === "status")?.toValue, "in_progress");
     equal(events.find((e) => e.field === "assignee")?.toValue, "Cleo Member");
 
-    let stored = sql<Issue>(`select * from issues where id = ${issue.id}`).firstOrThrow();
+    let stored = db.query<Issue>`select * from issues where id = ${issue.id}`.firstOrThrow();
     equal(stored.labels, ["bug", "ui"]);
   });
 
@@ -113,7 +113,7 @@ test("issues", async () => {
 
     session.login({ userId: f.adminId, userName: "Ada Admin" });
     issues.view({ projectId: f.projectId }).delete(issue);
-    assert(sql(`select 1 from issues where id = ${issue.id}`).empty(), "issue should be gone");
+    assert(db.query`select 1 from issues where id = ${issue.id}`.empty(), "issue should be gone");
   });
 
   test("requires a signed-in user", async () => {
@@ -154,7 +154,7 @@ test("comments", async () => {
 
     session.login({ userId: f.adminId, userName: "Ada Admin" });
     comments.view({ issueId: issue.id }).delete(comment);
-    assert(sql(`select 1 from comments where id = ${comment.id}`).empty(), "comment should be gone");
+    assert(db.query`select 1 from comments where id = ${comment.id}`.empty(), "comment should be gone");
   });
 });
 

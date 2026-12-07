@@ -1,4 +1,4 @@
-import { test, equal, assert, errorf, session, sql } from "@elements/app";
+import { test, equal, assert, errorf, session, db } from "@elements/app";
 import { invite, listInvites, revokeInvite } from "./services";
 
 // The email is unique per call: test files run in parallel against one
@@ -8,9 +8,9 @@ function uniqueEmail(name: string): string {
 }
 
 function admin(): { id: string; email: string } {
-  let row = sql<{ id: string; email: string }>(`
+  let row = db.query<{ id: string; email: string }>`
     insert into users (email, name, role, passwordHash) values (${uniqueEmail("ada")}, 'Ada Admin', 'admin', 'x') returning id, email
-  `).firstOrThrow();
+  `.firstOrThrow();
 
   session.login({ userId: row.id, userName: "Ada Admin" });
 
@@ -29,9 +29,9 @@ test("team invites", async () => {
     assert(added !== undefined, "expected the new invite in the pending list");
     equal(added!.invitedByName, "Ada Admin");
 
-    let jobs = sql<{ n: number }>(`
+    let jobs = db.query<{ n: number }>`
       select count(*)::int as n from elements.jobs where path = 'app/jobs/send-invite:SendInviteJob' and state = 'pending'
-    `).firstOrThrow();
+    `.firstOrThrow();
     assert(jobs.n >= 1, "expected a SendInviteJob");
   });
 
@@ -39,10 +39,10 @@ test("team invites", async () => {
     admin();
 
     invite("again@test.dev", "member");
-    let first = sql<{ token: string }>(`select token from invites where email = 'again@test.dev'`).firstOrThrow();
+    let first = db.query<{ token: string }>`select token from invites where email = 'again@test.dev'`.firstOrThrow();
     invite("again@test.dev", "admin");
 
-    let rows = sql<{ token: string; role: string }>(`select token, role from invites where email = 'again@test.dev'`).all();
+    let rows = db.query<{ token: string; role: string }>`select token, role from invites where email = 'again@test.dev'`.all();
     equal(rows.length, 1);
     equal(rows[0].role, "admin");
     assert(rows[0].token !== first.token, "expected a fresh token");
@@ -60,9 +60,9 @@ test("team invites", async () => {
   });
 
   test("members cannot invite", async () => {
-    let row = sql<{ id: string }>(`
+    let row = db.query<{ id: string }>`
       insert into users (email, name, role, passwordHash) values (${uniqueEmail("ben")}, 'Ben', 'member', 'x') returning id
-    `).firstOrThrow();
+    `.firstOrThrow();
     session.login({ userId: row.id, userName: "Ben" });
 
     try {

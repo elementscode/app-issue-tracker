@@ -1,4 +1,4 @@
-import { sql, tx, ValidationError } from "@elements/app";
+import { ValidationError, db } from "@elements/app";
 import { Role, adminOrThrow, currentUserOrThrow, isEmail, normalizeEmail } from "#app/shared/services/auth";
 import { SendInviteJob } from "#app/jobs/send-invite";
 
@@ -12,14 +12,14 @@ export interface PendingInvite {
 }
 
 export function listInvites(): PendingInvite[] {
-  return sql<PendingInvite>(`
+  return db.query<PendingInvite>`
     select i.id, i.email, i.role, u.name as invitedByName, i.createdAt, i.expiresAt
       from invites i
       left join users u on u.id = i.invitedById
      where i.acceptedAt is null
        and i.expiresAt > now()
      order by i.createdAt desc
-  `).all();
+  `.all();
 }
 
 /**
@@ -39,18 +39,18 @@ export function invite(email: string, role: Role): PendingInvite[] {
     throw new ValidationError("Pick a role.");
   }
 
-  if (!sql(`select 1 from users where email = ${address}`).empty()) {
+  if (!db.query`select 1 from users where email = ${address}`.empty()) {
     throw new ValidationError(`${address} is already on the team.`);
   }
 
-  tx(() => {
-    sql(`delete from invites where email = ${address} and acceptedAt is null`);
+  db.tx(() => {
+    db.query`delete from invites where email = ${address} and acceptedAt is null`;
 
-    let row = sql<{ id: string }>(`
+    let row = db.query<{ id: string }>`
       insert into invites (email, role, invitedById)
            values (${address}, ${role}, ${admin.id})
       returning id
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     new SendInviteJob({ inviteId: row.id }).schedule();
   });
@@ -62,7 +62,7 @@ export function invite(email: string, role: Role): PendingInvite[] {
 export function revokeInvite(inviteId: string): PendingInvite[] {
   adminOrThrow();
 
-  sql(`delete from invites where id = ${inviteId} and acceptedAt is null`);
+  db.query`delete from invites where id = ${inviteId} and acceptedAt is null`;
 
   return listInvites();
 }
@@ -71,13 +71,13 @@ export function revokeInvite(inviteId: string): PendingInvite[] {
 export function resendInvite(inviteId: string): PendingInvite[] {
   adminOrThrow();
 
-  let row = sql<{ id: string }>(`
+  let row = db.query<{ id: string }>`
     update invites
        set expiresAt = now() + interval '7 days'
      where id = ${inviteId}
        and acceptedAt is null
     returning id
-  `).first();
+  `.first();
 
   if (row) {
     new SendInviteJob({ inviteId: row.id }).schedule();

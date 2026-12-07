@@ -1,4 +1,4 @@
-import { Job, email, getAppUrl, sql } from "@elements/app";
+import { Job, email, getAppUrl, db } from "@elements/app";
 import InviteEmail from "#app/emails/invite";
 
 export interface SendInviteJobFields {
@@ -7,13 +7,13 @@ export interface SendInviteJobFields {
 
 export class SendInviteJob extends Job<SendInviteJobFields> {
   run() {
-    let invite = sql<{ email: string; role: string; token: string; inviterName: string | null }>(`
+    let invite = db.query<{ email: string; role: string; token: string; inviterName: string | null }>`
       select i.email, i.role, i.token, u.name as inviterName
         from invites i
         left join users u on u.id = i.invitedById
        where i.id = ${this.fields.inviteId}
          and i.acceptedAt is null
-    `).first();
+    `.first();
 
     if (!invite) {
       return;

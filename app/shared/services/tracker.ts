@@ -1,4 +1,4 @@
-import { LiveTable, sql, tx, ForbiddenError, NotFoundError, ValidationError } from "@elements/app";
+import { LiveTable, sql, ForbiddenError, NotFoundError, ValidationError, db } from "@elements/app";
 import { adminOrThrow, currentUserOrThrow } from "#app/shared/services/auth";
 import { IssueAssignedJob } from "#app/jobs/issue-assigned";
 import { IssueCommentedJob } from "#app/jobs/issue-commented";
@@ -113,7 +113,7 @@ function checkIssue(item: Partial<Issue>) {
     throw new ValidationError(`Unknown priority ${item.priority}.`);
   }
 
-  if (item.assigneeId && sql(`select 1 from users where id = ${item.assigneeId}`).empty()) {
+  if (item.assigneeId && db.query`select 1 from users where id = ${item.assigneeId}`.empty()) {
     throw new ValidationError("That assignee is not on the team.");
   }
 }
@@ -123,14 +123,14 @@ function userName(id: string | null): string | null {
     return null;
   }
 
-  return sql<{ name: string }>(`select name from users where id = ${id}`).first()?.name ?? null;
+  return db.query<{ name: string }>`select name from users where id = ${id}`.first()?.name ?? null;
 }
 
 function recordEvent(issueId: string, actorId: string | null, field: string, fromValue: string | null = null, toValue: string | null = null) {
-  sql(`
+  db.query`
     insert into issueEvents (issueId, actorId, field, fromValue, toValue)
          values (${issueId}, ${actorId}, ${field}, ${fromValue}, ${toValue})
-  `);
+  `;
 }
 
 /**
@@ -179,8 +179,8 @@ function notifyAssignee(issue: Issue, previousAssigneeId: string | null, actorId
 function insertIssue(item: Partial<Issue>, actorId: string): Issue {
   checkIssue(item);
 
-  return tx(() => {
-    let row = sql<Issue>(`
+  return db.tx(() => {
+    let row = db.query<Issue>`
       insert into issues (id, projectId, title, description, status, priority, assigneeId, reporterId, labels)
            values (coalesce(${item.id ?? null}::uuid, uuidGenerateV7()),
                    ${item.projectId},
@@ -192,7 +192,7 @@ function insertIssue(item: Partial<Issue>, actorId: string): Issue {
                    ${actorId},
                    ${normalizeLabels(item.labels)})
       returning *
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     recordEvent(row.id, actorId, "created");
     notifyAssignee(row, null, actorId);
@@ -212,10 +212,10 @@ export let issues: LiveTable<Issue> = new LiveTable<Issue>({
     let actor = currentUserOrThrow();
     checkIssue(item);
 
-    return tx(() => {
-      let before = sql<Issue>(`select * from issues where id = ${item.id} for update`).firstOrThrow("issue not found");
+    return db.tx(() => {
+      let before = db.query<Issue>`select * from issues where id = ${item.id} for update`.firstOrThrow("issue not found");
 
-      let after = sql<Issue>(`
+      let after = db.query<Issue>`
         update issues
            set title = ${item.title.trim()},
                description = ${item.description ?? ""},
@@ -225,7 +225,7 @@ export let issues: LiveTable<Issue> = new LiveTable<Issue>({
                labels = ${normalizeLabels(item.labels)}
          where id = ${item.id}
         returning *
-      `).firstOrThrow();
+      `.firstOrThrow();
 
       recordChanges(before, after, actor.id);
       notifyAssignee(after, before.assigneeId, actor.id);
@@ -237,17 +237,17 @@ export let issues: LiveTable<Issue> = new LiveTable<Issue>({
   delete: (item) => {
     adminOrThrow();
 
-    sql(`delete from issues where id = ${item.id}`);
+    db.query`delete from issues where id = ${item.id}`;
   },
 });
 
 export let comments: LiveTable<Comment> = new LiveTable<Comment>({
-  select: ({ issueId }) => sql<Comment>(`
+  select: ({ issueId }) => sql`
     select c.id, c.createdAt, c.issueId, c.authorId, u.name as authorName, c.body
       from comments c
       left join users u on u.id = c.authorId
      where c.issueId = ${issueId}
-  `),
+  `,
 
   insert: (item) => {
     let actor = currentUserOrThrow();
@@ -257,14 +257,14 @@ export let comments: LiveTable<Comment> = new LiveTable<Comment>({
       throw new ValidationError("Write something first.");
     }
 
-    return tx(() => {
-      let issue = sql<{ assigneeId: string | null }>(`select assigneeId from issues where id = ${item.issueId}`).firstOrThrow("issue not found");
+    return db.tx(() => {
+      let issue = db.query<{ assigneeId: string | null }>`select assigneeId from issues where id = ${item.issueId}`.firstOrThrow("issue not found");
 
-      let row = sql<Comment>(`
+      let row = db.query<Comment>`
         insert into comments (id, issueId, authorId, body)
              values (${item.id}, ${item.issueId}, ${actor.id}, ${body})
         returning id, createdAt, issueId, authorId, ${actor.name}::text as authorName, body
-      `).firstOrThrow();
+      `.firstOrThrow();
 
       if (issue.assigneeId && issue.assigneeId !== actor.id) {
         new IssueCommentedJob({ commentId: row.id }).schedule();
@@ -281,7 +281,7 @@ export let comments: LiveTable<Comment> = new LiveTable<Comment>({
   delete: (item) => {
     let actor = currentUserOrThrow();
 
-    let row = sql<Comment>(`select id, authorId from comments where id = ${item.id}`).first();
+    let row = db.query<Comment>`select id, authorId from comments where id = ${item.id}`.first();
     if (!row) {
       throw new NotFoundError("comment not found");
     }
@@ -290,21 +290,21 @@ export let comments: LiveTable<Comment> = new LiveTable<Comment>({
       throw new ForbiddenError("You can only delete your own comments.");
     }
 
-    sql(`delete from comments where id = ${item.id}`);
+    db.query`delete from comments where id = ${item.id}`;
   },
 });
 
 /**
- * History is written by the issue handlers with plain sql(), and a trigger on
+ * History is written by the issue handlers with plain db.query, and a trigger on
  * the table broadcasts each row on the table's channel.
  */
 export let issueEvents: LiveTable<IssueEvent> = new LiveTable<IssueEvent>({
-  select: ({ issueId }) => sql<IssueEvent>(`
+  select: ({ issueId }) => sql`
     select e.id, e.createdAt, e.issueId, e.actorId, u.name as actorName, e.field, e.fromValue, e.toValue
       from issueEvents e
       left join users u on u.id = e.actorId
      where e.issueId = ${issueId}
-  `),
+  `,
 
   insert: () => {
     throw new ForbiddenError("History is read-only.");
@@ -320,13 +320,13 @@ export let issueEvents: LiveTable<IssueEvent> = new LiveTable<IssueEvent>({
 });
 
 export function listProjects(): Project[] {
-  return sql<Project>(`select id, key, name, description from projects order by name`).all();
+  return db.query<Project>`select id, key, name, description from projects order by name`.all();
 }
 
 export function projectByKeyOrThrow(key: string): Project {
-  let project = sql<Project>(`
+  let project = db.query<Project>`
     select id, key, name, description from projects where key = ${key.toUpperCase()}
-  `).first();
+  `.first();
 
   if (!project) {
     throw new NotFoundError(`No project ${key}.`);
@@ -343,9 +343,9 @@ export function issueByKeyOrThrow(key: string): { project: Project; issueId: str
   }
 
   let project = projectByKeyOrThrow(match[1]);
-  let issue = sql<{ id: string }>(`
+  let issue = db.query<{ id: string }>`
     select id from issues where projectId = ${project.id} and number = ${Number(match[2])}
-  `).first();
+  `.first();
 
   if (!issue) {
     throw new NotFoundError(`No issue ${key}.`);

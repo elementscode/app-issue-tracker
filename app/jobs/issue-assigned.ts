@@ -1,4 +1,4 @@
-import { Job, email, getAppUrl, sql } from "@elements/app";
+import { Job, email, getAppUrl, db } from "@elements/app";
 import IssueAssignedEmail from "#app/emails/issue-assigned";
 import { priorityLabel } from "#app/shared/services/tracker";
 
@@ -14,14 +14,14 @@ export interface IssueAssignedJobFields {
  */
 export class IssueAssignedJob extends Job<IssueAssignedJobFields> {
   run() {
-    let row = sql<{ issueKey: string; title: string; priority: string; assigneeId: string; to: string; actorName: string }>(`
+    let row = db.query<{ issueKey: string; title: string; priority: string; assigneeId: string; to: string; actorName: string }>`
       select p.key || '-' || i.number as issueKey, i.title, i.priority, i.assigneeId, a.email as to, actor.name as actorName
         from issues i
         join projects p on p.id = i.projectId
         join users a on a.id = i.assigneeId
         join users actor on actor.id = ${this.fields.actorId}
        where i.id = ${this.fields.issueId}
-    `).first();
+    `.first();
 
     if (!row || row.assigneeId === this.fields.actorId) {
       return;
