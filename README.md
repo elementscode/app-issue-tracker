@@ -1,12 +1,10 @@
 ![An issue tracker with a live board, built by Claude Code on Elements: the Web app board with issues in Backlog, Todo, In progress, In review and Done, each card showing its key, assignee, priority and labels.](https://elements.dev/demos/01a0f392-7902-78d7-b9b1-7730397930e3/poster?v=acca79506b40)
 
-# An issue tracker with a live board, built by Claude Code on Elements
+# Build your own issue tracker
 
-> Tickwell is a full-stack app built with Claude Code on Elements.
+This repo is an finished issue tracker, built by Claude Code on Elements. One command runs your own copy. Use the app as it is, or ask Claude Code for the changes you want.
 
-Keyed issues on a drag-and-drop board and a filtered list, with comment threads, a full change history, assignment emails and CSV import, all live.
-
-Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want. The [demo page](https://elements.dev/demos/01a0f392-7902-78d7-b9b1-7730397930e3) has the prompt that built this app.
+Keyed issues on a drag-and-drop board and a filtered list, with comment threads, a full change history, assignment emails and CSV import, all live. The [demo page](https://elements.dev/demos/01a0f392-7902-78d7-b9b1-7730397930e3) has the prompt that built this app. The source is MIT licensed.
 
 ## Run it on your machine
 
