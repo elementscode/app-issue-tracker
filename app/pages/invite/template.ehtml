@@ -90,7 +90,7 @@ function onSubmit(token: string, form: AcceptForm) {
 )>
   <head>
     <title>Join Issue Tracker</title>
-    <meta name="description" content="Accept your invite to tickwell.">
+    <meta name="description" content="Accept your invite to issue tracker.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

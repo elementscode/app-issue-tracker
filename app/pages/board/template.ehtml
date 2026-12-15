@@ -63,7 +63,7 @@ function member(members: Person[], id: string | null): Person | undefined {
 )>
   <head>
     <title>{project.key} board · Issue Tracker</title>
-    <meta name="description" content={`${project.name} board on tickwell.`}>
+    <meta name="description" content={`${project.name} board on issue tracker.`}>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

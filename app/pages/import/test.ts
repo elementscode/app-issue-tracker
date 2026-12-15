@@ -2,8 +2,8 @@ import { test, equal, assert } from "@elements/app";
 import { parseCsv, buildRows, mapStatus, mapPriority } from "./services";
 
 const MEMBERS = [
-  { id: "u1", name: "Sam Okafor", email: "sam@tickwell.dev" },
-  { id: "u2", name: "Maya Chen", email: "maya@tickwell.dev" },
+  { id: "u1", name: "Sam Okafor", email: "sam@example.com" },
+  { id: "u2", name: "Maya Chen", email: "maya@example.com" },
 ];
 
 test("jira import", () => {
@@ -26,7 +26,7 @@ test("jira import", () => {
       "OLD-1,Login fails,Steps here,In Progress,High,Sam Okafor",
       "OLD-2,Export is slow,,Waiting,Lowest,Nobody Here",
       "OLD-3,,skipped because it has no summary,Done,Low,",
-      "OLD-4,Typo on pricing,,Done,Medium,maya@tickwell.dev",
+      "OLD-4,Typo on pricing,,Done,Medium,maya@example.com",
     ].join("\n");
 
     let { rows, skipped } = buildRows(csv, MEMBERS);

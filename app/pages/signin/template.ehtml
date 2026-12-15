@@ -16,12 +16,12 @@ export interface DemoLogin {
   role: string;
 }
 
-export const DEMO_PASSWORD = "tickwell123";
+export const DEMO_PASSWORD = "demo123";
 
 export const DEMO_LOGINS: DemoLogin[] = [
-  { id: "maya", email: "maya@tickwell.dev", name: "Maya Chen", role: "Admin" },
-  { id: "sam", email: "sam@tickwell.dev", name: "Sam Okafor", role: "Member" },
-  { id: "jordan", email: "jordan@tickwell.dev", name: "Jordan Reyes", role: "Member" },
+  { id: "maya", email: "maya@example.com", name: "Maya Chen", role: "Admin" },
+  { id: "sam", email: "sam@example.com", name: "Sam Okafor", role: "Member" },
+  { id: "jordan", email: "jordan@example.com", name: "Jordan Reyes", role: "Member" },
 ];
 
 interface SigninForm {

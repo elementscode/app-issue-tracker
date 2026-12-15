@@ -1,0 +1,45 @@
+{
+  "base": "http://localhost:4000",
+  "out": ".github/screens",
+  "steps": [
+    {
+      "goto": "/signin"
+    },
+    {
+      "type": "input[name=email]",
+      "text": "maya@example.com"
+    },
+    {
+      "type": "input[name=password]",
+      "text": "demo123"
+    },
+    {
+      "click": "button[type=submit]",
+      "settle": 2000
+    },
+    {
+      "goto": "/projects/WEB"
+    },
+    {
+      "shot": "board"
+    },
+    {
+      "goto": "/projects/WEB/issues"
+    },
+    {
+      "shot": "issues"
+    },
+    {
+      "goto": "/issues/WEB-3"
+    },
+    {
+      "shot": "issue"
+    },
+    {
+      "goto": "/team"
+    },
+    {
+      "shot": "team"
+    }
+  ]
+}
