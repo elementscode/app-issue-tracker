@@ -21,7 +21,7 @@ export class SendInviteJob extends Job<SendInviteJobFields> {
 
     email({
       to: invite.email,
-      subject: `${invite.inviterName ?? "Your team"} invited you to tickwell`,
+      subject: `${invite.inviterName ?? "Your team"} invited you to Issue Tracker`,
       body: new InviteEmail({
         inviterName: invite.inviterName ?? "Your team",
         role: invite.role,

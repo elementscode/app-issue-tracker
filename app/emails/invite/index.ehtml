@@ -8,8 +8,8 @@ import "./style.css";
 <html (inviterName: string, role: string, url: string)>
   <body class="email invite">
     <div class="email-wrap">
-      <h1>Join your team on tickwell</h1>
-      <p>{inviterName} invited you to tickwell as {role === "admin" ? "an admin" : "a member"}.</p>
+      <h1>Join your team on Issue Tracker</h1>
+      <p>{inviterName} invited you to Issue Tracker as {role === "admin" ? "an admin" : "a member"}.</p>
       <p><a class="cta" href={url}>Set your password</a></p>
       <div class="email-footer">
         <p>The link works once and expires in 7 days. If you did not expect it, ignore this email.</p>

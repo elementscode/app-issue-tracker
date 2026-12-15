@@ -57,7 +57,7 @@ function shortDate(value: Date): string {
   private list: { invites: PendingInvite[] } = { invites },
 )>
   <head>
-    <title>Team · tickwell</title>
+    <title>Team · Issue Tracker</title>
     <meta name="description" content="Everyone on the team, and pending invites.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

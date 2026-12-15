@@ -16,10 +16,10 @@ function onSignout() {
         <div class="row gap-6">
           <a class="app-shell-brand row" href="/">
             <svg class="app-shell-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-              <rect width="24" height="24" rx="6" fill="currentColor"/>
-              <path d="M6.5 12.5 L10.5 16.5 L17.5 8" stroke="var(--accent-ink)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <rect width="24" height="24" rx="4.5" fill="currentColor"/>
+              <path d="M9.5 6.6 L15.1 12 L9.5 17.4" stroke="#fff" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
             </svg>
-            tickwell
+            Issue Tracker
           </a>
           <nav class="app-shell-nav row gap-1" aria-label="Main">
             <a href="/" class={[section === "projects" && "is-active"]}>Projects</a>

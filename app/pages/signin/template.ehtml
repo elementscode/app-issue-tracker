@@ -55,8 +55,8 @@ function onPickDemo(form: SigninForm, login: DemoLogin) {
   private form: SigninForm = { email: "", password: "", error: "", busy: false },
 )>
   <head>
-    <title>Sign in · tickwell</title>
-    <meta name="description" content="Sign in to tickwell, your team's issue tracker.">
+    <title>Sign in · Issue Tracker</title>
+    <meta name="description" content="Sign in to Issue Tracker, your team's issue tracker.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>
@@ -64,10 +64,10 @@ function onPickDemo(form: SigninForm, login: DemoLogin) {
       <div class="signin-panel stack is-lg">
         <div class="signin-brand row">
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
-            <rect width="24" height="24" rx="6" fill="currentColor"/>
-            <path d="M6.5 12.5 L10.5 16.5 L17.5 8" stroke="var(--accent-ink)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <rect width="24" height="24" rx="4.5" fill="currentColor"/>
+              <path d="M9.5 6.6 L15.1 12 L9.5 17.4" stroke="#fff" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
           </svg>
-          tickwell
+          Issue Tracker
         </div>
 
         <Card>

@@ -64,7 +64,7 @@ function warningCount(preview: ImportPreview): number {
   private state: ImportState = { files: [], preview: null, error: "", busy: false },
 )>
   <head>
-    <title>Import into {project.key} · tickwell</title>
+    <title>Import into {project.key} · Issue Tracker</title>
     <meta name="description" content={`Import Jira issues into ${project.name}.`}>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

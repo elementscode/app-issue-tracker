@@ -105,7 +105,7 @@ function shortDate(value: Date): string {
   private draft: IssueDraft = emptyDraft(),
 )>
   <head>
-    <title>{project.key} issues · tickwell</title>
+    <title>{project.key} issues · Issue Tracker</title>
     <meta name="description" content={`Every issue in ${project.name}.`}>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

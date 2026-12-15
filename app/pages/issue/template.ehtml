@@ -219,7 +219,7 @@ function fullTime(value: Date): string {
   private edit: EditState = emptyEdit(),
 )>
   <head>
-    <title>{issues.at(0) ? `${issueKey(project, issues.at(0)!)} ${issues.at(0)!.title}` : project.key} · tickwell</title>
+    <title>{issues.at(0) ? `${issueKey(project, issues.at(0)!)} ${issues.at(0)!.title}` : project.key} · Issue Tracker</title>
     <meta name="description" content={`An issue in ${project.name}.`}>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

@@ -103,7 +103,7 @@ function barWidth(project: ProjectSummary, status: string): string {
   private ui: { creating: boolean } = { creating: false },
 )>
   <head>
-    <title>Projects · tickwell</title>
+    <title>Projects · Issue Tracker</title>
     <meta name="description" content="Your team's projects on tickwell.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

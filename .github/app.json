@@ -1,0 +1,86 @@
+{
+  "app": "tickwell",
+  "slug": "issue-tracker",
+  "name": "Issue Tracker",
+  "kind": "issue tracker",
+  "lede": "An open source issue tracker for a software team, with a drag-and-drop board, a filtered list, comment threads and a history of every change. You customize the issue tracker with your AI agent as your team's needs change.",
+  "features": [
+    {
+      "title": "Board",
+      "text": "Drag an issue from one status to the next: Backlog, Todo, In progress, In review and Done. Everyone on the team sees the issue move."
+    },
+    {
+      "title": "Issue list",
+      "text": "Filter a project's issues by status, priority, assignee and label."
+    },
+    {
+      "title": "Comments and history",
+      "text": "Each issue keeps its comments and every change to its fields in the order they happened. Comments are written in markdown."
+    },
+    {
+      "title": "Email notifications",
+      "text": "An email goes out when an issue is assigned and when someone comments on an issue."
+    },
+    {
+      "title": "CSV import",
+      "text": "Upload a CSV file of issues. The import page shows the rows before the issue tracker adds them to the project."
+    },
+    {
+      "title": "Team accounts",
+      "text": "An admin invites teammates by email, each as a member or an admin."
+    }
+  ],
+  "shots": [
+    {
+      "key": "board",
+      "label": "Board",
+      "text": "A project's issues by status. Each card shows the issue's key, assignee, priority and labels."
+    },
+    {
+      "key": "issues",
+      "label": "Issue list",
+      "text": "Every issue in a project in one table, with filters for status, priority, assignee and label."
+    },
+    {
+      "key": "issue",
+      "label": "Issue",
+      "text": "One issue with its description, its comments and the history of each change to its fields."
+    },
+    {
+      "key": "team",
+      "label": "Team",
+      "text": "The people on the team. An admin sends invites by email from this page."
+    }
+  ],
+  "requests": [
+    "Add a due date to each issue, and show late issues in red on the board.",
+    "Add a sprint field to issues, and a page that lists the open issues in the current sprint for each assignee.",
+    "Post a message to our Slack channel when an issue moves to Done."
+  ],
+  "parts": [
+    {
+      "title": "Live tables",
+      "text": "Issues, comments and the issue history update on every open board and list when one person changes them."
+    },
+    {
+      "title": "Sign-in and sessions",
+      "text": "Admin and member accounts, and the invite link that lets a new teammate set a password."
+    },
+    {
+      "title": "Jobs",
+      "text": "A background job sends each assignment, comment and invite email."
+    },
+    {
+      "title": "Email",
+      "text": "The assignment email, the comment email and the invite email."
+    },
+    {
+      "title": "RPC functions",
+      "text": "The browser calls server functions directly, such as the function that previews a CSV file before the import."
+    },
+    {
+      "title": "Migrations",
+      "text": "SQL files define the tables and the sample data, and the build applies each file."
+    }
+  ]
+}
