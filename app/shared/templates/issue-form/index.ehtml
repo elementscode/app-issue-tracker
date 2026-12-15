@@ -65,8 +65,8 @@ function onSubmit(issues: LiveView<Issue>, draft: IssueDraft) {
 
         <Alert e:if={draft.error} variant="danger" description={draft.error} />
 
-        <Input class="issue-form-title" value={draft.title} placeholder="Issue title" required attrs={{ "aria-label": "Title" }} />
-        <Textarea value={draft.description} rows={4} placeholder="Describe it. Markdown works." attrs={{ "aria-label": "Description" }} />
+        <Input class="issue-form-title" value={draft.title} placeholder="Issue title" required aria-label="Title" />
+        <Textarea value={draft.description} rows={4} placeholder="Describe it. Markdown works." aria-label="Description" />
 
         <div class="issue-form-meta">
           <Field label="Status" reserveError={false}>

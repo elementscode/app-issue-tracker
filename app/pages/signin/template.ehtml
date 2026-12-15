@@ -78,11 +78,11 @@ function onPickDemo(form: SigninForm, login: DemoLogin) {
               <Alert e:if={form.error} variant="danger" description={form.error} />
 
               <Field label="Email" reserveError={false}>
-                <Input type="email" name="email" value={form.email} placeholder="you@company.com" required attrs={{ autocomplete: "email", autocapitalize: "none", spellcheck: "false" }} />
+                <Input type="email" name="email" value={form.email} placeholder="you@company.com" required autocomplete="email" autocapitalize="none" spellcheck="false" />
               </Field>
 
               <Field label="Password" reserveError={false}>
-                <Input type="password" name="password" value={form.password} required attrs={{ autocomplete: "current-password" }} />
+                <Input type="password" name="password" value={form.password} required autocomplete="current-password" />
               </Field>
 
               <Button type="submit" variant="primary" block loading={form.busy}>Sign in</Button>

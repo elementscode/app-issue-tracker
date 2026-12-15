@@ -83,7 +83,7 @@ function warningCount(preview: ImportPreview): number {
 
             <form class="import-drop" onsubmit={() => onPreview(project, state)}>
               <Field label="CSV file" reserveError={false}>
-                <Input type="file" files={state.files} attrs={{ accept: ".csv,text/csv" }} />
+                <Input type="file" files={state.files} accept=".csv,text/csv" />
               </Field>
               <Button type="submit" loading={state.busy && !state.preview} disabled={state.files.length === 0}>Preview</Button>
             </form>

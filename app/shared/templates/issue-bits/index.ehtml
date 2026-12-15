@@ -59,8 +59,8 @@ function avatarStyle(name: string): string {
 </PriorityIcon>
 
 <Avatar (person: Person | undefined, large: boolean = false)>
-  <UiAvatar e:if={person} alt={person!.name} fallback={initials(person!.name)} size={large ? "md" : "sm"} attrs={{ title: person!.name, style: avatarStyle(person!.name) }} />
-  <UiAvatar e:else size={large ? "md" : "sm"} attrs={{ title: "Unassigned" }}><Icon slot="fallback" name="user" /></UiAvatar>
+  <UiAvatar e:if={person} alt={person!.name} fallback={initials(person!.name)} size={large ? "md" : "sm"} title={person!.name} style={avatarStyle(person!.name)} />
+  <UiAvatar e:else size={large ? "md" : "sm"} title="Unassigned"><Icon slot="fallback" name="user" /></UiAvatar>
 </Avatar>
 
 <LabelList (labels: string[])>

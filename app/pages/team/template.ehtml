@@ -73,7 +73,7 @@ function shortDate(value: Date): string {
           <CardContent class="stack">
             <form class="team-invite-form" onsubmit={() => onInvite(form, list)}>
               <Field label="Email" reserveError={false}>
-                <Input type="email" value={form.email} placeholder="teammate@company.com" required attrs={{ autocomplete: "off", autocapitalize: "none", spellcheck: "false" }} />
+                <Input type="email" value={form.email} placeholder="teammate@company.com" required autocomplete="off" autocapitalize="none" spellcheck="false" />
               </Field>
               <Field label="Role" reserveError={false}>
                 <NativeSelect block value={form.role} options={[{ value: "member", label: "Member" }, { value: "admin", label: "Admin" }]} />
