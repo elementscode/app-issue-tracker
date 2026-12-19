@@ -256,7 +256,7 @@ function fullTime(value: Date): string {
     <Input e:if={edit.editingTitle}
            class="issue-title-input"
            value={edit.title}
-           attrs={{ "aria-label": "Title" }}
+           aria-label="Title"
            onfocus={(e) => (e.target as HTMLInputElement).select()}
            onblur={() => onSaveTitle(issues, edit, issue)}
            onkeydown={(e) => onTitleKey(e, edit)}
@@ -273,7 +273,7 @@ function fullTime(value: Date): string {
                 <TabsTrigger value="preview">Preview</TabsTrigger>
               </TabsList>
               <TabsContent value="write">
-                <Textarea value={edit.description} rows={8} placeholder="Describe the issue. Markdown works." class="font-mono" attrs={{ "aria-label": "Description" }} />
+                <Textarea value={edit.description} rows={8} placeholder="Describe the issue. Markdown works." class="font-mono" aria-label="Description" />
               </TabsContent>
               <TabsContent value="preview">
                 <div class="issue-preview prose">{raw(renderMarkdown(edit.description || "Nothing to preview."))}</div>
@@ -330,7 +330,7 @@ function fullTime(value: Date): string {
           </ol>
 
           <form class="stack is-sm" onsubmit={() => onComment(comments, edit)}>
-            <Textarea value={edit.comment} rows={3} placeholder="Leave a comment. Markdown works." attrs={{ "aria-label": "Comment" }} />
+            <Textarea value={edit.comment} rows={3} placeholder="Leave a comment. Markdown works." aria-label="Comment" />
             <div class="row justify-end">
               <Button type="submit" variant="primary" disabled={!edit.comment.trim()}>Comment</Button>
             </div>
@@ -345,24 +345,24 @@ function fullTime(value: Date): string {
               <dt>Status</dt>
               <dd class="row gap-2">
                 <StatusIcon status={issue.status} />
-                <NativeSelect size="sm" block value={String(issue.status)} options={STATUSES} attrs={{ "aria-label": "Status" }} onchange={(e) => save(issues, edit, issue, { status: selectValue(e) as Status })} />
+                <NativeSelect size="sm" block value={String(issue.status)} options={STATUSES} aria-label="Status" onchange={(e) => save(issues, edit, issue, { status: selectValue(e) as Status })} />
               </dd>
 
               <dt>Priority</dt>
               <dd class="row gap-2">
                 <PriorityIcon priority={issue.priority} />
-                <NativeSelect size="sm" block value={String(issue.priority)} options={PRIORITIES} attrs={{ "aria-label": "Priority" }} onchange={(e) => save(issues, edit, issue, { priority: selectValue(e) as Priority })} />
+                <NativeSelect size="sm" block value={String(issue.priority)} options={PRIORITIES} aria-label="Priority" onchange={(e) => save(issues, edit, issue, { priority: selectValue(e) as Priority })} />
               </dd>
 
               <dt>Assignee</dt>
               <dd class="row gap-2">
                 <Avatar person={member(members, issue.assigneeId)} />
-                <NativeSelect size="sm" block value={issue.assigneeId ?? ""} options={[{ value: "", label: "Unassigned" }, ...members.map((m) => ({ value: m.id, label: m.name }))]} attrs={{ "aria-label": "Assignee" }} onchange={(e) => save(issues, edit, issue, { assigneeId: selectValue(e) || null })} />
+                <NativeSelect size="sm" block value={issue.assigneeId ?? ""} options={[{ value: "", label: "Unassigned" }, ...members.map((m) => ({ value: m.id, label: m.name }))]} aria-label="Assignee" onchange={(e) => save(issues, edit, issue, { assigneeId: selectValue(e) || null })} />
               </dd>
 
               <dt>Labels</dt>
               <dd>
-                <TagsInput value={[...issue.labels]} placeholder="Add a label" editable={false} clearable={false} blurBehavior="add" attrs={{ "aria-label": "Labels" }} onValueChange={(labels) => onLabels(issues, edit, issue, labels)} />
+                <TagsInput value={[...issue.labels]} placeholder="Add a label" editable={false} clearable={false} blurBehavior="add" aria-label="Labels" onValueChange={(labels) => onLabels(issues, edit, issue, labels)} />
               </dd>
 
               <dt>Reporter</dt>

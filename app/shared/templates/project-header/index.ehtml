@@ -1,6 +1,6 @@
 import "./style.css";
 import { Badge } from "@elements/ui/badge";
-import { Tabs, TabsList, TabsTrigger } from "@elements/ui/tabs";
+import { Tabs, TabsList, TabsTriggerLink } from "@elements/ui/tabs";
 import { Project } from "#app/shared/services/tracker";
 
 <ProjectHeader (project: Project, tab: string, isAdmin: boolean)>
@@ -16,9 +16,9 @@ import { Project } from "#app/shared/services/tracker";
     </div>
     <Tabs value={tab}>
       <TabsList label="Project views">
-        <TabsTrigger value="board" href={`/projects/${project.key}`}>Board</TabsTrigger>
-        <TabsTrigger value="list" href={`/projects/${project.key}/issues`}>List</TabsTrigger>
-        <TabsTrigger e:if={isAdmin} value="import" href={`/projects/${project.key}/import`}>Import</TabsTrigger>
+        <TabsTriggerLink value="board" href={`/projects/${project.key}`}>Board</TabsTriggerLink>
+        <TabsTriggerLink value="list" href={`/projects/${project.key}/issues`}>List</TabsTriggerLink>
+        <TabsTriggerLink e:if={isAdmin} value="import" href={`/projects/${project.key}/import`}>Import</TabsTriggerLink>
       </TabsList>
     </Tabs>
   </div>
